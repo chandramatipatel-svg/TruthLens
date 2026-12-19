@@ -1,0 +1,36 @@
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.env
+.env.*
+!.env.example
+node_modules/
+.next/
+out/
+storage/
+*.db
+*.sqlite
+*.sqlite3
+test_upload.txt
+
+# ML model weights and generated indexes
+*.pt
+*.pth
+*.bin
+*.safetensors
+*.faiss
+*.index
+
+# Backup files
+*.backup
+*.bak
+
+# Logs
+*.log
+
+# Environment files
+.env.local
+
+# Frontend Git history backup
+frontend_git_backup/
