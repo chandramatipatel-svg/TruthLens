@@ -6,13 +6,12 @@ from app.models.evidence import Evidence
 from app.models.document import Document
 
 from ml_pipeline.claim_extraction.extractor import ClaimExtractor
-from ml_pipeline.verification.pipeline import VerificationPipeline
 
 
 class VerificationService:
     def __init__(self):
         self.extractor = ClaimExtractor()
-        self.pipeline = VerificationPipeline()
+        self.pipeline = None
 
     def verify_text(self, input_text: str, db: Session):
         claims = self.extractor.extract_claims(input_text)
@@ -30,6 +29,9 @@ class VerificationService:
         db.flush()
 
         for item in claims:
+            if self.pipeline is None:
+                from ml_pipeline.verification.pipeline import VerificationPipeline
+                self.pipeline = VerificationPipeline()
             result = self.pipeline.verify_claim(item["claim_text"])
 
             claim = Claim(
@@ -78,3 +80,7 @@ class VerificationService:
 
 if __name__ == "__main__":
     print("Verification service module created successfully.")
+
+
+
+
