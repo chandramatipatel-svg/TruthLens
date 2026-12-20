@@ -2,6 +2,7 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from app.api.router import api_router
 from app.core.config import settings
+from app.database.init_db import init_database
 
 app = FastAPI(
     title=settings.APP_NAME + " API",
@@ -30,6 +31,11 @@ def home():
         "status": "Backend is running successfully",
         "version": settings.APP_VERSION
     }
+
+
+@app.on_event("startup")
+def initialize_database():
+    init_database()
 
 
 app.include_router(api_router)
