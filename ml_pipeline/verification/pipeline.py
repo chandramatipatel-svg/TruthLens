@@ -1,4 +1,4 @@
-﻿from ml_pipeline.retrieval.retriever import DocumentRetriever
+from ml_pipeline.retrieval.retriever import DocumentRetriever
 from ml_pipeline.verification.nli_verifier import NLIVerifier
 
 
@@ -14,8 +14,6 @@ class VerificationPipeline:
             self.retriever.save_index()
 
     def verify_claim(self, claim: str, top_k: int = 5) -> dict:
-        self.retriever.build_index()
-        self.retriever.save_index()
 
         retrieved = self.retriever.search(claim, top_k=top_k)
 

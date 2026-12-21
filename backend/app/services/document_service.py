@@ -1,4 +1,4 @@
-﻿from pathlib import Path
+from pathlib import Path
 from uuid import uuid4
 
 import fitz
@@ -79,6 +79,9 @@ async def process_document(file: UploadFile, db: Session):
     # Refresh the same retriever instance used by the verification API.
     try:
         from app.api.endpoints.verification import service
+        if service.pipeline is None:
+            from ml_pipeline.verification.pipeline import VerificationPipeline
+            service.pipeline = VerificationPipeline()
         service.pipeline.retriever.build_index()
         service.pipeline.retriever.save_index()
     except Exception:
