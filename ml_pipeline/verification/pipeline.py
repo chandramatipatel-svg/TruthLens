@@ -1,4 +1,4 @@
-from ml_pipeline.retrieval.retriever import DocumentRetriever
+﻿from ml_pipeline.retrieval.retriever import DocumentRetriever
 from ml_pipeline.verification.nli_verifier import NLIVerifier
 
 
@@ -7,17 +7,15 @@ class VerificationPipeline:
 
     def __init__(self):
         self.retriever = DocumentRetriever()
-        self.verifier = NLIVerifier()
+        self.verifier = None
 
         if not self.retriever.load_index():
             self.retriever.build_index()
             self.retriever.save_index()
 
     def verify_claim(self, claim: str, top_k: int = 5) -> dict:
-
         retrieved = self.retriever.search(claim, top_k=top_k)
 
-        # Ignore evidence that is not sufficiently relevant.
         retrieved = [
             item for item in retrieved
             if item["similarity_score"] >= self.MIN_RELEVANCE_SCORE
@@ -31,6 +29,9 @@ class VerificationPipeline:
                 "needs_review": True,
                 "evidence": []
             }
+
+        if self.verifier is None:
+            self.verifier = NLIVerifier()
 
         evidence_results = []
 
