@@ -1,4 +1,4 @@
-import json
+﻿import json
 from pathlib import Path
 
 from app.database.connection import SessionLocal
@@ -15,9 +15,14 @@ METADATA_PATH = INDEX_DIR / "truthlens_metadata.json"
 
 class DocumentRetriever:
     def __init__(self):
-        self.embedding_model = EmbeddingModel()
+        self.embedding_model = None
         self.faiss_index = FAISSIndex(dimension=384)
         self.chunks = []
+
+    def _get_embedding_model(self):
+        if self.embedding_model is None:
+            self.embedding_model = EmbeddingModel()
+        return self.embedding_model
 
     def build_index(self):
         db = SessionLocal()
@@ -33,7 +38,7 @@ class DocumentRetriever:
                 return 0
 
             texts = [chunk.content for chunk in self.chunks]
-            embeddings = self.embedding_model.encode(texts)
+            embeddings = self._get_embedding_model().encode(texts)
 
             self.faiss_index = FAISSIndex(dimension=384)
             self.faiss_index.add_embeddings(embeddings)
@@ -45,7 +50,6 @@ class DocumentRetriever:
 
     def save_index(self):
         INDEX_DIR.mkdir(parents=True, exist_ok=True)
-
         self.faiss_index.save(INDEX_PATH)
 
         metadata = [
@@ -80,7 +84,7 @@ class DocumentRetriever:
         if not self.chunks:
             return []
 
-        query_embedding = self.embedding_model.encode([query])
+        query_embedding = self._get_embedding_model().encode([query])
 
         indices, scores = self.faiss_index.search(
             query_embedding,
@@ -90,6 +94,9 @@ class DocumentRetriever:
         results = []
 
         for index, score in zip(indices, scores):
+            if index < 0 or index >= len(self.chunks):
+                continue
+
             chunk = self.chunks[index]
 
             if isinstance(chunk, dict):
@@ -110,7 +117,6 @@ class DocumentRetriever:
 
 if __name__ == "__main__":
     retriever = DocumentRetriever()
-
     total = retriever.build_index()
     retriever.save_index()
 
