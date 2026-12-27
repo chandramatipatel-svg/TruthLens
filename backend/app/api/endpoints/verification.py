@@ -1,3 +1,5 @@
+import logging
+
 from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy.orm import Session
 
@@ -7,6 +9,8 @@ from app.models.evidence import Evidence
 from app.models.verification_session import VerificationSession
 from app.schemas.verification import VerificationRequest, VerificationResponse
 from app.services.verification_service import VerificationService
+
+logger = logging.getLogger(__name__)
 
 router = APIRouter()
 service = VerificationService()
@@ -69,6 +73,7 @@ def verify_text(request: VerificationRequest, db: Session = Depends(get_db)):
         session = service.verify_text(request.input_text, db)
         return build_session_response(session, db)
     except Exception as error:
+        logger.exception("Verification failed")
         db.rollback()
         raise HTTPException(status_code=500, detail=str(error))
 
