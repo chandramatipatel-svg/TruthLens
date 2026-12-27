@@ -1,4 +1,3 @@
-
 from pathlib import Path
 
 from sqlalchemy import create_engine
@@ -21,7 +20,9 @@ if DATABASE_URL.startswith("sqlite"):
 
 engine = create_engine(
     DATABASE_URL,
-    connect_args=connect_args
+    connect_args=connect_args,
+    pool_pre_ping=True,
+    pool_recycle=300
 )
 
 SessionLocal = sessionmaker(
